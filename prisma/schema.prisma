@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Subject {
+  id        Int            @id @default(autoincrement())
+  name      String
+  userId    String
+  sessions  StudySession[]
+  createdAt DateTime       @default(now())
+
+  @@unique([name, userId])
+  @@index([userId])
+}
+
+model StudySession {
+  id        Int      @id @default(autoincrement())
+  subjectId Int
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  startTime DateTime
+  endTime   DateTime
+  duration  Int
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([startTime])
+  @@index([userId, startTime])
+}
